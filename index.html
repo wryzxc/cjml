@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>超级玛丽 - 网页版</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <div id="start-menu" class="menu-overlay">
+            <div class="menu-content">
+                <div class="title-section">
+                    <h1 class="game-title">超级玛丽</h1>
+                    <p class="subtitle">经典重现 · 网页版</p>
+                </div>
+                <div class="menu-buttons">
+                    <button id="start-btn" class="menu-btn primary">
+                        <span class="btn-icon">▶</span> 开始游戏
+                    </button>
+                    <button id="shop-btn" class="menu-btn secondary">
+                        <span class="btn-icon">🛒</span> 皮肤商店
+                    </button>
+                    <button id="load-btn" class="menu-btn secondary">
+                        <span class="btn-icon">↻</span> 读取存档
+                    </button>
+                </div>
+                <div class="controls-info">
+                    <h3>操作说明</h3>
+                    <div class="controls-grid">
+                        <div class="control-item"><span class="key">←</span><span class="key">→</span> 移动</div>
+                        <div class="control-item"><span class="key">↑</span><span class="key">空格</span> 跳跃</div>
+                        <div class="control-item"><span class="key">↓</span> 下蹲</div>
+                        <div class="control-item"><span class="key">Shift</span> 加速跑</div>
+                        <div class="control-item"><span class="key">P</span> 暂停</div>
+                        <div class="control-item"><span class="key">S</span> 存档</div>
+                        <div class="control-item"><span class="key">Z</span> 射击(火焰)</div>
+                        <div class="control-item"><span class="key">F3</span> 性能监控</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pause-menu" class="menu-overlay hidden">
+            <div class="menu-content pause-content">
+                <h2 class="menu-title">游戏暂停</h2>
+                <div class="pause-stats">
+                    <div class="stat-item"><span class="stat-label">分数</span><span id="pause-score" class="stat-value">000000</span></div>
+                    <div class="stat-item"><span class="stat-label">连击</span><span id="pause-combo" class="stat-value">0x</span></div>
+                </div>
+                <div class="menu-buttons">
+                    <button id="resume-btn" class="menu-btn primary">
+                        <span class="btn-icon">▶</span> 继续游戏
+                    </button>
+                    <button id="pause-save-btn" class="menu-btn secondary">
+                        <span class="btn-icon">💾</span> 保存游戏
+                    </button>
+                    <button id="quit-btn" class="menu-btn danger">
+                        <span class="btn-icon">✕</span> 返回菜单
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameover-menu" class="menu-overlay hidden">
+            <div class="menu-content gameover-content">
+                <h2 class="menu-title game-over">游戏结束</h2>
+                <div class="gameover-stats">
+                    <div id="final-score" class="final-score"></div>
+                    <div class="stats-grid">
+                        <div class="stat-card"><span class="stat-label">最高连击</span><span id="gameover-max-combo" class="stat-value">0</span></div>
+                        <div class="stat-card"><span class="stat-label">消灭敌人</span><span id="gameover-kills" class="stat-value">0</span></div>
+                        <div class="stat-card"><span class="stat-label">收集金币</span><span id="gameover-coins" class="stat-value">0</span></div>
+                    </div>
+                </div>
+                <div class="menu-buttons">
+                    <button id="restart-btn" class="menu-btn primary">
+                        <span class="btn-icon">↻</span> 重新开始
+                    </button>
+                    <button id="menu-btn" class="menu-btn secondary">
+                        <span class="btn-icon">☰</span> 返回菜单
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="skin-shop" class="menu-overlay hidden">
+            <div class="shop-container">
+                <div class="shop-header">
+                    <button id="shop-close-btn" class="close-btn" aria-label="关闭">✕</button>
+                    <h2 class="shop-title">皮肤商店</h2>
+                    <div class="shop-balance">
+                        <span class="balance-icon">🪙</span>
+                        <span id="shop-gold-display" class="balance-value">0</span>
+                    </div>
+                </div>
+                <div class="shop-tabs">
+                    <button class="tab-btn active" data-tab="mario">马里奥</button>
+                    <button class="tab-btn" data-tab="goomba">蘑菇怪</button>
+                    <button class="tab-btn" data-tab="koopa">乌龟</button>
+                    <button class="tab-btn" data-tab="blocks">方块</button>
+                    <button class="tab-btn" data-tab="effects">特效</button>
+                </div>
+                <div id="shop-skins" class="shop-skins-grid">
+                </div>
+            </div>
+        </div>
+
+        <div id="skin-detail" class="menu-overlay hidden">
+            <div class="detail-container">
+                <button id="detail-close-btn" class="close-btn" aria-label="关闭">✕</button>
+                <div class="detail-content">
+                    <div id="detail-preview" class="detail-preview">
+                        <canvas id="skin-preview-canvas" width="200" height="200"></canvas>
+                    </div>
+                    <div class="detail-info">
+                        <h3 id="detail-name" class="detail-name"></h3>
+                        <span id="detail-rarity" class="detail-rarity"></span>
+                        <p id="detail-desc" class="detail-desc"></p>
+                        <div class="detail-price">
+                            <span class="price-icon">🪙</span>
+                            <span id="detail-price-value" class="price-value"></span>
+                        </div>
+                        <div id="detail-actions" class="detail-actions">
+                            <button id="detail-buy-btn" class="menu-btn primary">
+                                <span class="btn-icon">🛒</span> 购买
+                            </button>
+                            <button id="detail-equip-btn" class="menu-btn secondary hidden">
+                                <span class="btn-icon">✓</span> 装备
+                            </button>
+                        </div>
+                        <div id="detail-message" class="detail-message hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="hud" class="hidden">
+            <div class="hud-section">
+                <div class="hud-item">
+                    <span class="hud-label">分数</span>
+                    <span id="score-display" class="hud-value">000000</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">金币</span>
+                    <span id="coin-display" class="hud-value coin-value">×00</span>
+                </div>
+            </div>
+            <div class="hud-section center">
+                <div class="hud-item">
+                    <span class="hud-label">关卡</span>
+                    <span id="level-display" class="hud-value level-value">1-1</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">状态</span>
+                    <span id="state-display" class="hud-value state-value">小</span>
+                </div>
+            </div>
+            <div class="hud-section">
+                <div class="hud-item">
+                    <span class="hud-label">时间</span>
+                    <span id="time-display" class="hud-value time-value">300</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">生命</span>
+                    <span id="lives-display" class="hud-value lives-value">❤❤❤</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-controls" class="hidden">
+        <div class="mobile-dpad">
+            <div class="dpad-row">
+                <button id="mobile-left" class="dpad-btn" aria-label="左移">←</button>
+                <button id="mobile-right" class="dpad-btn" aria-label="右移">→</button>
+            </div>
+            <button id="mobile-down" class="dpad-btn wide" aria-label="下蹲">↓</button>
+        </div>
+        <div class="mobile-actions">
+            <button id="mobile-jump" class="action-btn jump-btn" aria-label="跳跃">
+                <span class="btn-text">跳跃</span>
+            </button>
+            <button id="mobile-run" class="action-btn run-btn" aria-label="加速">
+                <span class="btn-text">加速</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/optimizations.js"></script>
+    <script src="js/skin-data.js"></script>
+    <script src="js/skin-shop.js"></script>
+    <script src="js/game-engine.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
